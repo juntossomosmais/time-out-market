@@ -28,6 +28,8 @@ const tailwindCss = `
 .card {
   @apply rounded-md;
 
+  background-color: theme(colors.red.500);
+  color: --theme(--color-brand);
   margin: --spacing(4);
 }
 `

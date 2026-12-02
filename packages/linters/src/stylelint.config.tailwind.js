@@ -26,13 +26,20 @@ module.exports = {
       true,
       { ignoreAtRules: ['custom-variant', 'utility', 'variant'] },
     ],
-    // Tailwind's theme functions are not CSS, so any value using one is
-    // skipped; other values are still checked.
+    // Tailwind's functions are not CSS, so any value using one is skipped;
+    // other values are still checked.
     'declaration-property-value-no-unknown': [
       true,
       {
-        ignoreProperties: { '/.+/': ['/--(spacing|alpha|value|modifier)\\(/'] },
+        ignoreProperties: {
+          '/.+/': [
+            '/--(spacing|alpha|value|modifier|theme)\\(/',
+            '/\\btheme\\(/',
+          ],
+        },
       },
     ],
+    // Tailwind's functions take bare custom properties: `--theme(--color-red-500)`.
+    'custom-property-no-missing-var-function': null,
   },
 }

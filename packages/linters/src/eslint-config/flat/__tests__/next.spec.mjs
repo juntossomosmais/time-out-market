@@ -64,6 +64,25 @@ describe('eslint-config/flat/next', () => {
     expect(reactEntry.settings.react.version).toMatch(/^\d+\.\d+/)
   })
 
+  it('should ignore underscore-prefixed arguments and caught errors in JavaScript', () => {
+    expect(
+      ruleIds(
+        lint(
+          'export const f = (_req, res) => { try { return res } catch (_error) { return null } }\n',
+          'src/foo.js'
+        )
+      )
+    ).not.toContain('no-unused-vars')
+  })
+
+  it('should run the JSX rules on .js files too', () => {
+    expect(
+      ruleIds(
+        lint('export const Foo = () => <img src="/a.png" />\n', 'src/foo.js')
+      )
+    ).toContain('jsx-a11y/alt-text')
+  })
+
   it('should run the jsx-a11y recommended rules', () => {
     expect(
       ruleIds(lint('export const Foo = () => <img src="/a.png" />\n'))

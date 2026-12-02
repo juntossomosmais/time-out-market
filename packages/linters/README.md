@@ -36,7 +36,7 @@ All linters configs are based on our [Front-end Guideline](https://github.com/ju
 
 ## Next.js App Router projects
 
-A preset for Next.js App Router projects with TypeScript and Tailwind CSS v4. It does not need the Atomium design tokens.
+A preset for Next.js App Router projects with TypeScript and Tailwind CSS v4. Its Stylelint config does not load the Atomium design-token plugins. It needs `eslint-plugin-react-hooks` 7+, `eslint-plugin-react` 7.34+ and `eslint-plugin-sonarjs` 4.2+ (older sonarjs releases skip its test rules).
 
 ```bash
 npm i -D @juntossomosmais/linters eslint @eslint/js globals typescript-eslint eslint-config-prettier eslint-plugin-import-x eslint-import-resolver-typescript eslint-plugin-sonarjs eslint-plugin-react eslint-plugin-react-hooks eslint-plugin-jsx-a11y @next/eslint-plugin-next eslint-plugin-unicorn eslint-plugin-check-file prettier prettier-plugin-tailwindcss stylelint stylelint-config-recommended stylelint-order

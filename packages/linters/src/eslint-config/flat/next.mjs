@@ -19,8 +19,13 @@ import tseslint from 'typescript-eslint'
 // looking a block up by name. The default export composes all of them.
 
 const TS_FILES = ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts']
-const JSX_FILES = ['**/*.jsx', '**/*.tsx']
+const JSX_FILES = ['**/*.js', '**/*.jsx', '**/*.tsx']
 const TEST_FILES = ['**/*.spec.*', '**/*.test.*']
+const UNUSED_VARS_OPTIONS = {
+  argsIgnorePattern: '^_',
+  caughtErrorsIgnorePattern: '^_',
+  ignoreRestSiblings: true,
+}
 
 // eslint-plugin-react's `version: 'detect'` throws under ESLint 10, so the
 // version is read from the project's own `react` (ESLint runs from its root).
@@ -64,6 +69,7 @@ export const javascript = [
       ...js.configs.recommended.rules,
       eqeqeq: 'error',
       'no-console': 'error',
+      'no-unused-vars': ['error', UNUSED_VARS_OPTIONS],
     },
   },
 ]
@@ -91,14 +97,7 @@ export const typescript = [
     },
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
-      '@typescript-eslint/no-unused-vars': [
-        'error',
-        {
-          argsIgnorePattern: '^_',
-          caughtErrorsIgnorePattern: '^_',
-          ignoreRestSiblings: true,
-        },
-      ],
+      '@typescript-eslint/no-unused-vars': ['error', UNUSED_VARS_OPTIONS],
     },
   },
 ]
