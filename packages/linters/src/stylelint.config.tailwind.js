@@ -33,8 +33,8 @@ module.exports = {
       {
         ignoreProperties: {
           '/.+/': [
-            '/--(spacing|alpha|value|modifier|theme)\\(/',
-            '/\\btheme\\(/',
+            String.raw`/--(spacing|alpha|value|modifier|theme)\(/`,
+            String.raw`/\btheme\(/`,
           ],
         },
       },
