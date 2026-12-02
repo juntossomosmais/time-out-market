@@ -25,14 +25,14 @@ const TEST_FILES = ['**/*.spec.*', '**/*.test.*']
 // Core rules that typescript-eslint's `eslint-recommended` turns off because
 // the compiler already covers them. They live in a JS-only entry, so the
 // result does not depend on the order a project spreads the blocks in.
-const TS_HANDLED_RULES = Object.entries(
-  tseslint.configs.eslintRecommended.rules
+const TS_HANDLED_RULES = new Set(
+  Object.entries(tseslint.configs.eslintRecommended.rules)
+    .filter(([, setting]) => setting === 'off')
+    .map(([rule]) => rule)
 )
-  .filter(([, setting]) => setting === 'off')
-  .map(([rule]) => rule)
 const JS_ONLY_RULES = Object.fromEntries(
   Object.entries(js.configs.recommended.rules).filter(([rule]) =>
-    TS_HANDLED_RULES.includes(rule)
+    TS_HANDLED_RULES.has(rule)
   )
 )
 const UNUSED_VARS_OPTIONS = {
