@@ -49,6 +49,14 @@ describe('stylelint.config.tailwind', () => {
     expect(await lint(tailwindCss)).toEqual([])
   })
 
+  it('should accept Tailwind syntax in @import and @media preludes', async () => {
+    expect(
+      await lint(
+        "@import 'tailwindcss' source('../src');\n@import 'tailwindcss' prefix(tw);\n@media (width >= theme(--breakpoint-md)) {\n  .a {\n    color: red;\n  }\n}\n"
+      )
+    ).toEqual([])
+  })
+
   it('should still flag unknown properties, values and v3 at-rules', async () => {
     expect(
       await lint('@tailwind base;\n.a {\n  colr: red;\n  margin: 4pz;\n}\n')

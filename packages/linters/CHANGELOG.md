@@ -1,22 +1,5 @@
 # Changelog
 
-## [0.26.0](https://github.com/juntossomosmais/time-out-market/compare/linters-v0.25.3...linters-v0.26.0) (2026-12-02)
-
-
-### ⚠ Upgrade note
-
-* **linters:** the flat `base.mjs` (and `react.mjs`, which extends it) now applies every `js.configs.recommended` rule, which an override had been dropping. Projects may see new core-rule errors on upgrade, for example `no-unused-vars` (JavaScript files), `preserve-caught-error`, `no-useless-assignment`, `no-empty-pattern`, `no-undef`, `no-control-regex`, `no-empty`, `no-case-declarations` and `no-unsafe-finally`. On TypeScript and Vue files the core rules that typescript-eslint replaces stay off, and its `eslint-recommended` adds `no-var`, `prefer-rest-params` and `prefer-spread`.
-
-
-### Features
-
-* **linters:** add a preset for next.js app router projects ([16b8374](https://github.com/juntossomosmais/time-out-market/commit/16b8374))
-
-
-### Bug Fixes
-
-* **linters:** apply the eslint recommended rules in the flat base config ([8b7c953](https://github.com/juntossomosmais/time-out-market/commit/8b7c953))
-
 ## [0.25.3](https://github.com/juntossomosmais/time-out-market/compare/linters-v0.25.2...linters-v0.25.3) (2026-09-09)
 
 

@@ -1,6 +1,6 @@
 {
   "name": "@juntossomosmais/linters",
-  "version": "0.26.0",
+  "version": "0.25.3",
   "type": "commonjs",
   "repository": {
     "type": "git",
@@ -33,8 +33,8 @@
     "eslint-plugin-import": ">= 2",
     "eslint-plugin-import-x": ">=4",
     "eslint-plugin-jsx-a11y": ">=6.10",
-    "eslint-plugin-react": ">=7",
-    "eslint-plugin-react-hooks": ">=5",
+    "eslint-plugin-react": ">=7.35",
+    "eslint-plugin-react-hooks": ">=7",
     "eslint-plugin-sonarjs": ">=4",
     "eslint-plugin-unicorn": ">=80",
     "globals": ">=16",
@@ -42,7 +42,7 @@
     "postcss-scss": ">= 4",
     "postcss-styled-syntax": ">=0.7",
     "prettier": ">= 3",
-    "prettier-plugin-tailwindcss": ">=0.6",
+    "prettier-plugin-tailwindcss": ">=0.6.9",
     "stylelint": ">=17",
     "stylelint-config-recommended": ">=18",
     "stylelint-config-standard-scss": ">=17",

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { jest } from '@jest/globals'
-import { Linter } from 'eslint'
+import { ESLint, Linter } from 'eslint'
 import sonarjs from 'eslint-plugin-sonarjs'
 
 import preset, * as blocks from '../next.mjs'
@@ -99,6 +99,148 @@ describe('eslint-config/flat/next', () => {
 
     expect(ruleIds(messages)).toContain('@typescript-eslint/no-unused-vars')
     expect(ruleIds(messages)).not.toContain('no-unused-vars')
+  })
+
+  it('should keep the TypeScript-handled core rules off .ts files in any block order', () => {
+    const verify = (configs) =>
+      new Linter({ configType: 'flat' }).verify(
+        'let t: NodeJS.Timeout | undefined\nexport function f(a: string): void\nexport function f(a: string) {}\nexport { t }\n',
+        [
+          ...configs,
+          {
+            files: ['**/*.ts'],
+            languageOptions: { parserOptions: { projectService: false } },
+          },
+        ],
+        { filename: 'src/foo.ts' }
+      )
+
+    ;[
+      [...blocks.typescript, ...blocks.javascript],
+      [...blocks.javascript, ...blocks.typescript],
+    ].forEach((configs) => {
+      const ids = ruleIds(verify(configs))
+
+      expect(ids).not.toContain('no-undef')
+      expect(ids).not.toContain('no-redeclare')
+    })
+  })
+
+  it('should still run the TypeScript-handled core rules on .js files', () => {
+    expect(
+      ruleIds(lint('export const f = () => missing\n', 'src/foo.js'))
+    ).toContain('no-undef')
+  })
+
+  // Older import-x releases ship `flatConfigs.typescript` without `plugins`.
+  it('should register import-x in the typescript imports entry itself', () => {
+    const entry = blocks.typescript.find(
+      (config) => config.name === '@jsm/next/typescript/imports'
+    )
+
+    expect(Object.keys(entry.plugins)).toContain('import-x')
+  })
+
+  it('should lint .ts files with the typescript block alone', () => {
+    const messages = new Linter({ configType: 'flat' }).verify(
+      'export const a = 1\n',
+      [
+        ...blocks.typescript,
+        {
+          files: ['**/*.ts'],
+          languageOptions: { parserOptions: { projectService: false } },
+        },
+      ],
+      { filename: 'src/foo.ts' }
+    )
+
+    expect(messages.filter((message) => message.fatal)).toEqual([])
+    expect(messages.map((message) => message.message).join()).not.toMatch(
+      /Could not find plugin/
+    )
+  })
+
+  it('should anchor the build output ignores to the project root', () => {
+    const code = 'export const a = (b) => b == 1\n'
+    const messagesFor = (filename) => lint(code, filename)
+
+    expect(ruleIds(messagesFor('src/features/build/foo.js'))).toContain(
+      'eqeqeq'
+    )
+    expect(ruleIds(messagesFor('src/out/foo.js'))).toContain('eqeqeq')
+    expect(ruleIds(messagesFor('build/foo.js'))).not.toContain('eqeqeq')
+    expect(ruleIds(messagesFor('.next/foo.js'))).not.toContain('eqeqeq')
+  })
+
+  it('should sort bare react-dom next to react, before other externals', () => {
+    const messages = lint(
+      "import { useState } from 'react'\n\nimport { createPortal } from 'react-dom'\n\nimport lodash from 'lodash'\n\nexport const a = [createPortal, useState, lodash]\n"
+    )
+
+    expect(ruleIds(messages)).not.toContain('import-x/order')
+  })
+
+  describe('type-aware linting', () => {
+    let project
+
+    beforeAll(() => {
+      project = mkdtempSync(join(tmpdir(), 'next-preset-ts-'))
+      mkdirSync(join(project, 'src'))
+      writeFileSync(
+        join(project, 'tsconfig.json'),
+        JSON.stringify({
+          compilerOptions: { strict: true, target: 'es2022', module: 'esnext' },
+          include: ['src'],
+        })
+      )
+      writeFileSync(
+        join(project, 'src/a.ts'),
+        'export const f = (list: number[], x: string) => x in list\n'
+      )
+      writeFileSync(
+        join(project, 'vitest.config.mts'),
+        'export default { test: {} }\n'
+      )
+    })
+
+    afterAll(() => {
+      rmSync(project, { recursive: true, force: true })
+    })
+
+    const lintProject = async (filename) => {
+      const eslint = new ESLint({
+        cwd: project,
+        overrideConfigFile: true,
+        overrideConfig: preset.map((entry) =>
+          entry.languageOptions?.parserOptions?.projectService
+            ? {
+                ...entry,
+                languageOptions: {
+                  parserOptions: {
+                    ...entry.languageOptions.parserOptions,
+                    tsconfigRootDir: project,
+                  },
+                },
+              }
+            : entry
+        ),
+      })
+      const [result] = await eslint.lintFiles([filename])
+
+      return result.messages
+    }
+
+    it('should run the type-aware sonarjs rules on files in the tsconfig', async () => {
+      expect(ruleIds(await lintProject('src/a.ts'))).toContain(
+        'sonarjs/no-in-misuse'
+      )
+    })
+
+    it('should lint root config files that sit outside the tsconfig', async () => {
+      const messages = await lintProject('vitest.config.mts')
+
+      expect(messages.filter((message) => message.fatal)).toEqual([])
+    })
   })
 
   it('should run the JSX rules on .js files too', () => {

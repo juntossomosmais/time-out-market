@@ -20,7 +20,21 @@ import tseslint from 'typescript-eslint'
 
 const TS_FILES = ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts']
 const JSX_FILES = ['**/*.js', '**/*.jsx', '**/*.tsx']
+const JS_FILES = ['**/*.js', '**/*.jsx', '**/*.mjs', '**/*.cjs']
 const TEST_FILES = ['**/*.spec.*', '**/*.test.*']
+// Core rules that typescript-eslint's `eslint-recommended` turns off because
+// the compiler already covers them. They live in a JS-only entry, so the
+// result does not depend on the order a project spreads the blocks in.
+const TS_HANDLED_RULES = Object.entries(
+  tseslint.configs.eslintRecommended.rules
+)
+  .filter(([, setting]) => setting === 'off')
+  .map(([rule]) => rule)
+const JS_ONLY_RULES = Object.fromEntries(
+  Object.entries(js.configs.recommended.rules).filter(([rule]) =>
+    TS_HANDLED_RULES.includes(rule)
+  )
+)
 const UNUSED_VARS_OPTIONS = {
   argsIgnorePattern: '^_',
   caughtErrorsIgnorePattern: '^_',
@@ -58,11 +72,12 @@ export const ignores = [
     name: '@jsm/next/ignores',
     ignores: [
       '**/node_modules/**',
-      '**/dist/**',
-      '**/.next/**',
-      '**/out/**',
-      '**/build/**',
       '**/coverage/**',
+      // Anchored to the root: `src/features/build/` is source, not output.
+      'dist/**',
+      '.next/**',
+      'out/**',
+      'build/**',
       '**/next-env.d.ts',
     ],
   },
@@ -83,14 +98,18 @@ export const javascript = [
       eqeqeq: 'error',
       'no-console': 'error',
       'no-unused-vars': 'off',
+      ...Object.fromEntries(
+        Object.keys(JS_ONLY_RULES).map((rule) => [rule, 'off'])
+      ),
     },
   },
   {
-    // The core rule is off above and on only for JS files, so it never reaches
-    // TypeScript files whatever order a project spreads the blocks in.
-    name: '@jsm/next/javascript/unused-vars',
-    files: ['**/*.js', '**/*.jsx', '**/*.mjs', '**/*.cjs'],
-    rules: { 'no-unused-vars': ['error', UNUSED_VARS_OPTIONS] },
+    name: '@jsm/next/javascript/js-only',
+    files: JS_FILES,
+    rules: {
+      ...JS_ONLY_RULES,
+      'no-unused-vars': ['error', UNUSED_VARS_OPTIONS],
+    },
   },
 ]
 
@@ -104,6 +123,7 @@ export const typescript = [
   {
     ...importX.flatConfigs.typescript,
     name: '@jsm/next/typescript/imports',
+    plugins: { 'import-x': importX },
     files: TS_FILES,
   },
   {
@@ -111,7 +131,11 @@ export const typescript = [
     files: TS_FILES,
     languageOptions: {
       parserOptions: {
-        projectService: true,
+        // Type-aware rules of `sonarjs` recommended need the program. Root
+        // config files sit outside the tsconfig, so they get the default project.
+        projectService: {
+          allowDefaultProject: ['*.config.ts', '*.config.mts', '*.config.cts'],
+        },
         // The preset expects ESLint to run from the project root.
         tsconfigRootDir: process.cwd(),
       },
@@ -143,6 +167,7 @@ export const imports = [
           ],
           pathGroups: [
             { pattern: 'react', group: 'external', position: 'before' },
+            { pattern: 'react-dom', group: 'external', position: 'before' },
             { pattern: 'react-dom/**', group: 'external', position: 'before' },
             { pattern: 'next', group: 'external', position: 'before' },
             { pattern: 'next/**', group: 'external', position: 'before' },
