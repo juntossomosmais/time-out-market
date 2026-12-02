@@ -1,0 +1,38 @@
+// Standalone on purpose: `stylelint.config.js` loads the design-token plugins,
+// which need `@juntossomosmais/atomium-tokens`.
+const TAILWIND_AT_RULES = [
+  'apply',
+  'config',
+  'custom-variant',
+  'plugin',
+  'reference',
+  'slot',
+  'source',
+  'theme',
+  'utility',
+  'variant',
+]
+
+module.exports = {
+  extends: ['stylelint-config-recommended'],
+  plugins: ['stylelint-order'],
+  rules: {
+    'order/order': ['custom-properties', 'declarations'],
+    'order/properties-alphabetical-order': true,
+    'no-descending-specificity': null,
+    'at-rule-no-unknown': [true, { ignoreAtRules: TAILWIND_AT_RULES }],
+    'at-rule-prelude-no-invalid': [true, { ignoreAtRules: TAILWIND_AT_RULES }],
+    'nesting-selector-no-missing-scoping-root': [
+      true,
+      { ignoreAtRules: ['custom-variant', 'utility', 'variant'] },
+    ],
+    // Tailwind's theme functions are not CSS, so any value using one is
+    // skipped; other values are still checked.
+    'declaration-property-value-no-unknown': [
+      true,
+      {
+        ignoreProperties: { '/.+/': ['/--(spacing|alpha|value|modifier)\\(/'] },
+      },
+    ],
+  },
+}
