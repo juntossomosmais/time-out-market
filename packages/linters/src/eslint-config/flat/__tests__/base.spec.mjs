@@ -142,4 +142,12 @@ describe('eslint-config/flat/base', () => {
     expect(tsEntry.rules['no-unused-vars']).toBe('off')
     expect(tsEntry.rules['no-undef']).toBe('off')
   })
+
+  it('should keep the package rules that eslint-recommended turns off', () => {
+    const tsEntry = base.find(
+      (entry) => entry.name === '@jsm/eslint-config/typescript'
+    )
+
+    expect(tsEntry.rules['no-unreachable']).toBe(2)
+  })
 })

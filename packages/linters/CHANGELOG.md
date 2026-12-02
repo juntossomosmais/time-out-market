@@ -5,7 +5,7 @@
 
 ### ⚠ Upgrade note
 
-* **linters:** the flat `base.mjs` (and `react.mjs`, which extends it) now applies every `js.configs.recommended` rule, which an override had been dropping. Projects may see new core-rule errors on upgrade, for example `no-unused-vars` (JavaScript files), `preserve-caught-error`, `no-useless-assignment`, `no-empty-pattern`, `no-undef`, `no-control-regex`, `no-empty`, `no-case-declarations` and `no-unsafe-finally`. On TypeScript files the core rules that typescript-eslint replaces stay off.
+* **linters:** the flat `base.mjs` (and `react.mjs`, which extends it) now applies every `js.configs.recommended` rule, which an override had been dropping. Projects may see new core-rule errors on upgrade, for example `no-unused-vars` (JavaScript files), `preserve-caught-error`, `no-useless-assignment`, `no-empty-pattern`, `no-undef`, `no-control-regex`, `no-empty`, `no-case-declarations` and `no-unsafe-finally`. On TypeScript and Vue files the core rules that typescript-eslint replaces stay off, and its `eslint-recommended` adds `no-var`, `prefer-rest-params` and `prefer-spread`.
 
 
 ### Features

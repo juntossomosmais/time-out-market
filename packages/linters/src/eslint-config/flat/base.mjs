@@ -107,6 +107,8 @@ export default [
       ...tseslint.configs.eslintRecommended.rules,
       // Replaced by the TypeScript-aware rule below.
       'no-unused-vars': 'off',
+      // eslint-recommended turns it off, but this package has always enforced it.
+      'no-unreachable': 2,
       '@typescript-eslint/no-unused-vars': [2, { varsIgnorePattern: '^h$' }],
       '@typescript-eslint/no-explicit-any': 2,
     },
