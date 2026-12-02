@@ -29,13 +29,26 @@ const UNUSED_VARS_OPTIONS = {
 
 // eslint-plugin-react's `version: 'detect'` throws under ESLint 10, so the
 // version is read from the project's own `react` (ESLint runs from its root).
-const readReactVersion = () => {
+// Only a missing `react` falls back, with a one-time warning per directory; any other error
+// (a corrupt `package.json`, for one) surfaces.
+const FALLBACK_REACT_VERSION = '19.0'
+const warnedCwds = new Set()
+
+export const readReactVersion = (cwd = process.cwd()) => {
   try {
-    return createRequire(join(process.cwd(), 'package.json'))(
-      'react/package.json'
-    ).version
-  } catch {
-    return '19.0'
+    return createRequire(join(cwd, 'package.json'))('react/package.json')
+      .version
+  } catch (error) {
+    if (error?.code !== 'MODULE_NOT_FOUND') throw error
+
+    if (!warnedCwds.has(cwd)) {
+      warnedCwds.add(cwd)
+      process.emitWarning(
+        `@jsm/next: could not resolve "react" from ${cwd}; assuming React ${FALLBACK_REACT_VERSION}. Run ESLint from the project root.`
+      )
+    }
+
+    return FALLBACK_REACT_VERSION
   }
 }
 
@@ -69,8 +82,15 @@ export const javascript = [
       ...js.configs.recommended.rules,
       eqeqeq: 'error',
       'no-console': 'error',
-      'no-unused-vars': ['error', UNUSED_VARS_OPTIONS],
+      'no-unused-vars': 'off',
     },
+  },
+  {
+    // The core rule is off above and on only for JS files, so it never reaches
+    // TypeScript files whatever order a project spreads the blocks in.
+    name: '@jsm/next/javascript/unused-vars',
+    files: ['**/*.js', '**/*.jsx', '**/*.mjs', '**/*.cjs'],
+    rules: { 'no-unused-vars': ['error', UNUSED_VARS_OPTIONS] },
   },
 ]
 
@@ -92,10 +112,12 @@ export const typescript = [
     languageOptions: {
       parserOptions: {
         projectService: true,
+        // The preset expects ESLint to run from the project root.
         tsconfigRootDir: process.cwd(),
       },
     },
     rules: {
+      'no-unused-vars': 'off',
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-unused-vars': ['error', UNUSED_VARS_OPTIONS],
     },
@@ -210,6 +232,7 @@ export const sonar = [
 
 // Kebab-case files and folders under `src`. Folders under `src/app` also
 // accept Next's segment syntax: `(group)`, `[param]`, `@slot`, `_private`.
+// Assumes the `src/` layout: a project without a `src` folder gets no naming checks.
 /** @type {Array<import('eslint').Linter.Config>} */
 export const naming = [
   {

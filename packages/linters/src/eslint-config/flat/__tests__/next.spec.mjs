@@ -1,3 +1,8 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+import { jest } from '@jest/globals'
 import { Linter } from 'eslint'
 import sonarjs from 'eslint-plugin-sonarjs'
 
@@ -73,6 +78,27 @@ describe('eslint-config/flat/next', () => {
         )
       )
     ).not.toContain('no-unused-vars')
+  })
+
+  it('should leave unused variables to the TypeScript rule on .ts files in any block order', () => {
+    // Blocks are spread by the project, so `javascript` can come after
+    // `typescript`. The type-aware project service needs a tsconfig that does
+    // not exist here.
+    const messages = new Linter({ configType: 'flat' }).verify(
+      'export function f(a: string): void\nexport function f(a: string) {}\nexport const g = (b: string) => 1\n',
+      [
+        ...blocks.typescript,
+        ...blocks.javascript,
+        {
+          files: ['**/*.ts'],
+          languageOptions: { parserOptions: { projectService: false } },
+        },
+      ],
+      { filename: 'src/foo.ts' }
+    )
+
+    expect(ruleIds(messages)).toContain('@typescript-eslint/no-unused-vars')
+    expect(ruleIds(messages)).not.toContain('no-unused-vars')
   })
 
   it('should run the JSX rules on .js files too', () => {
@@ -168,5 +194,45 @@ describe('eslint-config/flat/next', () => {
 
     expect(reactEntry.rules['react/jsx-boolean-value']).toBeUndefined()
     expect(reactEntry.rules['react/jsx-uses-react']).not.toBe(1)
+  })
+
+  describe('readReactVersion', () => {
+    let dir
+    let warn
+
+    beforeEach(() => {
+      dir = mkdtempSync(join(tmpdir(), 'next-preset-'))
+      warn = jest.spyOn(process, 'emitWarning').mockImplementation(() => {})
+    })
+
+    afterEach(() => {
+      warn.mockRestore()
+      rmSync(dir, { recursive: true, force: true })
+    })
+
+    it('should read the version of the react installed in the project', () => {
+      mkdirSync(join(dir, 'node_modules/react'), { recursive: true })
+      writeFileSync(
+        join(dir, 'node_modules/react/package.json'),
+        JSON.stringify({ name: 'react', version: '18.3.1' })
+      )
+
+      expect(blocks.readReactVersion(dir)).toBe('18.3.1')
+      expect(warn).not.toHaveBeenCalled()
+    })
+
+    it('should fall back to 19.0 and warn once when react is not installed', () => {
+      expect(blocks.readReactVersion(dir)).toBe('19.0')
+      expect(blocks.readReactVersion(dir)).toBe('19.0')
+      expect(warn).toHaveBeenCalledTimes(1)
+      expect(warn.mock.calls[0][0]).toMatch(/react/)
+    })
+
+    it('should rethrow errors other than a missing module', () => {
+      // An invalid `cwd` makes `path.join` throw ERR_INVALID_ARG_TYPE.
+      expect(() => blocks.readReactVersion(42)).toThrow(
+        expect.objectContaining({ code: 'ERR_INVALID_ARG_TYPE' })
+      )
+    })
   })
 })
