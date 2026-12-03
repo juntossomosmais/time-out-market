@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.26.0](https://github.com/juntossomosmais/time-out-market/compare/linters-v0.25.3...linters-v0.26.0) (2026-12-03)
+
+
+### Features
+
+* **linters:** add a preset for next.js app router projects ([#367](https://github.com/juntossomosmais/time-out-market/issues/367)) ([fb77963](https://github.com/juntossomosmais/time-out-market/commit/fb77963db5b0fdbb38e80a178346b76f019fca36))
+
 ## [0.25.3](https://github.com/juntossomosmais/time-out-market/compare/linters-v0.25.2...linters-v0.25.3) (2026-09-09)
 
 
