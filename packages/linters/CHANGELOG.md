@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.26.1](https://github.com/juntossomosmais/time-out-market/compare/linters-v0.26.0...linters-v0.26.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **linters:** ship type declarations for config entry points ([#369](https://github.com/juntossomosmais/time-out-market/issues/369)) ([9de5be8](https://github.com/juntossomosmais/time-out-market/commit/9de5be8e669d4fc2a0c15b2b9337407da90ea7d5))
+
 ## [0.26.0](https://github.com/juntossomosmais/time-out-market/compare/linters-v0.25.3...linters-v0.26.0) (2026-12-03)
 
 
