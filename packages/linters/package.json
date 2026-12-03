@@ -20,29 +20,77 @@
   "peerDependencies": {
     "@commitlint/cli": ">=21",
     "@commitlint/config-conventional": ">=21",
+    "@eslint/js": ">=9",
     "@juntossomosmais/atomium-tokens": ">=2",
+    "@next/eslint-plugin-next": ">=16",
     "@typescript-eslint/eslint-plugin": ">=8",
     "@typescript-eslint/parser": ">=8",
     "eslint": ">=10",
+    "eslint-config-prettier": ">=10",
     "eslint-import-resolver-babel-plugin-root-import": ">= 1",
     "eslint-import-resolver-typescript": ">=4",
+    "eslint-plugin-check-file": ">=3",
     "eslint-plugin-import": ">= 2",
     "eslint-plugin-import-x": ">=4",
+    "eslint-plugin-jsx-a11y": ">=6.10",
+    "eslint-plugin-react": ">=7.35",
+    "eslint-plugin-react-hooks": ">=7",
     "eslint-plugin-sonarjs": ">=4",
+    "eslint-plugin-unicorn": ">=80",
+    "globals": ">=16",
+    "postcss": ">= 8",
     "postcss-scss": ">= 4",
     "postcss-styled-syntax": ">=0.7",
-    "postcss": ">= 8",
     "prettier": ">= 3",
+    "prettier-plugin-tailwindcss": ">=0.6.9",
+    "stylelint": ">=17",
     "stylelint-config-recommended": ">=18",
     "stylelint-config-standard-scss": ">=17",
     "stylelint-order": ">=8",
-    "stylelint": ">=17"
+    "stylelint-scss": ">=6",
+    "typescript-eslint": ">=8"
   },
   "peerDependenciesMeta": {
+    "@eslint/js": {
+      "optional": true
+    },
+    "@next/eslint-plugin-next": {
+      "optional": true
+    },
+    "eslint-config-prettier": {
+      "optional": true
+    },
+    "eslint-plugin-check-file": {
+      "optional": true
+    },
     "eslint-plugin-import": {
       "optional": true
     },
     "eslint-plugin-import-x": {
+      "optional": true
+    },
+    "eslint-plugin-jsx-a11y": {
+      "optional": true
+    },
+    "eslint-plugin-react": {
+      "optional": true
+    },
+    "eslint-plugin-react-hooks": {
+      "optional": true
+    },
+    "eslint-plugin-unicorn": {
+      "optional": true
+    },
+    "globals": {
+      "optional": true
+    },
+    "prettier-plugin-tailwindcss": {
+      "optional": true
+    },
+    "stylelint-scss": {
+      "optional": true
+    },
+    "typescript-eslint": {
       "optional": true
     }
   }

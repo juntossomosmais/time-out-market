@@ -23,6 +23,7 @@ All linters configs are based on our [Front-end Guideline](https://github.com/ju
 ## Shared linters
 
 <!-- TOC -->
+- [Next.js App Router projects](#nextjs-app-router-projects)
 - [Commitlint](#commitlint)
 - [Prettier](#prettier)
 - [ESLint](#eslint)
@@ -32,6 +33,59 @@ All linters configs are based on our [Front-end Guideline](https://github.com/ju
   - [SCSS](#scss)
   - [Styled Components](#styled-components)
 <!-- /TOC -->
+
+## Next.js App Router projects
+
+A preset for Next.js App Router projects with TypeScript and Tailwind CSS v4. Its Stylelint config does not load the Atomium design-token plugins. It needs `eslint-plugin-react-hooks` 7+, `eslint-plugin-react` 7.35+ (the first with `configs.flat`), `prettier-plugin-tailwindcss` 0.6.9+ (the first with `tailwindStylesheet`) and `eslint-plugin-sonarjs` 4+ (4.2+ also enables its test-file rules).
+
+```bash
+npm i -D @juntossomosmais/linters eslint @eslint/js globals typescript-eslint eslint-config-prettier eslint-plugin-import-x eslint-import-resolver-typescript eslint-plugin-sonarjs eslint-plugin-react eslint-plugin-react-hooks eslint-plugin-jsx-a11y @next/eslint-plugin-next eslint-plugin-unicorn eslint-plugin-check-file prettier prettier-plugin-tailwindcss stylelint stylelint-config-recommended stylelint-order
+```
+
+```js
+// eslint.config.mjs
+import preset from '@juntossomosmais/linters/eslint-config/flat/next.mjs'
+
+export default [
+  ...preset,
+  // Your project blocks here
+]
+```
+
+```js
+// .prettierrc.js
+module.exports = {
+  ...require('@juntossomosmais/linters/prettier.config.tailwind.js'),
+  tailwindStylesheet: './src/styles/globals.css',
+}
+```
+
+```json
+// .stylelintrc.json
+{ "extends": ["@juntossomosmais/linters/stylelint.config.tailwind.js"] }
+```
+
+The ESLint preset is made of blocks, each exported as an array: `ignores`, `javascript`, `typescript`, `imports`, `react`, `a11y`, `next`, `sonar`, `naming`, `hydration` and `prettier` (keep it last). Compose them instead of the default export to leave one out:
+
+```js
+import {
+  createNextConfig,
+  HYDRATION_RESTRICTED_SYNTAX,
+} from '@juntossomosmais/linters/eslint-config/flat/next.mjs'
+
+export default [
+  ...createNextConfig(),
+  {
+    // `no-restricted-syntax` does not merge across blocks: spread the preset's selectors
+    files: ['**/*.tsx'],
+    rules: {
+      'no-restricted-syntax': ['error', ...HYDRATION_RESTRICTED_SYNTAX, /* yours */],
+    },
+  },
+]
+```
+
+The `sonar` block runs `eslint-plugin-sonarjs` the way SonarQube does (its test rules on `*.spec.*`/`*.test.*` files only) plus the SonarQube rules S7753 and S7761, which SonarQube runs through `eslint-plugin-unicorn`. The `naming` block requires kebab-case file and folder names under `src`, with Next.js segment syntax allowed under `src/app`.
 
 ## Installation
 

@@ -30,7 +30,10 @@ export default [
         },
       },
     },
+    // The spread above carries a `rules` key too, and a later key wins in an
+    // object literal, so the recommended rules are merged explicitly here.
     rules: {
+      ...js.configs.recommended.rules,
       eqeqeq: 2,
       'object-curly-spacing': ['error', 'always'],
       'no-inline-comments': 2,
@@ -101,6 +104,11 @@ export default [
       },
     },
     rules: {
+      ...tseslint.configs.eslintRecommended.rules,
+      // Replaced by the TypeScript-aware rule below.
+      'no-unused-vars': 'off',
+      // eslint-recommended turns it off, but this package has always enforced it.
+      'no-unreachable': 2,
       '@typescript-eslint/no-unused-vars': [2, { varsIgnorePattern: '^h$' }],
       '@typescript-eslint/no-explicit-any': 2,
     },
