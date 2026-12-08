@@ -7,6 +7,7 @@ module.exports = {
     '@juntossomosmais/linters/stylelint/plugins/use-zindex-tokens.js',
   ],
   rules: {
+    'declaration-no-important': true,
     'order/order': ['custom-properties', 'declarations'],
     'no-descending-specificity': null,
     'order/properties-alphabetical-order': true,

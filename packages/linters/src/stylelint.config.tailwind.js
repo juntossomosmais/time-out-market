@@ -21,6 +21,7 @@ module.exports = {
   extends: ['stylelint-config-recommended'],
   plugins: ['stylelint-order'],
   rules: {
+    'declaration-no-important': true,
     'order/order': ['custom-properties', 'declarations'],
     'order/properties-alphabetical-order': true,
     'no-descending-specificity': null,

@@ -74,4 +74,10 @@ describe('stylelint.config.tailwind', () => {
       'order/properties-alphabetical-order'
     )
   })
+
+  it('should flag !important', async () => {
+    expect(await lint('.a {\n  color: red !important;\n}\n')).toContain(
+      'declaration-no-important'
+    )
+  })
 })
